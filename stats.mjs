@@ -2,8 +2,9 @@ export const DAY=86400000, MONTH=365.2425/12;
 export const groups=['small','open','closed'];
 export const groupMatch=(p,g)=>g==='small'?p.access==='open'&&Number.isFinite(p.params)&&p.params<=40:p.access===g;
 export const time=p=>Date.parse(p.date+'T00:00:00Z');
+export function effortKey(value){const s=String(value||'').toLowerCase().trim();if(s==='as benchmarked')return s;if(/unknown/.test(s))return 'unspecified';const m=s.match(/(?:^|[,;\s])(?:xhigh|max|high|medium|low|minimal|none)(?=$|[,;\s])/);if(m)return m[0].trim().replace(/^[,;]\s*/,'');if(/no thinking|non-reasoning|instant/.test(s))return 'none';const k=s.match(/\d+k thinking/);if(k)return k[0];if(/reasoning|thinking/.test(s))return 'thinking';return 'unspecified'}
 export function dedupe(points,effort='all'){
- const m=new Map(); for(const p of points){if(effort!=='all'&&p.effort!==effort)continue;const k=p.base+'|'+p.org+'|'+p.date+'|'+p.access; if(!m.has(k)||p.score>m.get(k).score)m.set(k,p)} return [...m.values()].sort((a,b)=>time(a)-time(b)||b.score-a.score)
+ const m=new Map(); for(const p of points){if(effort!=='all'&&effortKey(p.effort)!==effort)continue;const k=p.base+'|'+p.org+'|'+p.date+'|'+p.access; if(!m.has(k)||p.score>m.get(k).score)m.set(k,p)} return [...m.values()].sort((a,b)=>time(a)-time(b)||b.score-a.score)
 }
 export function frontier(points,group){const out=[];let best=-Infinity;for(const p of points.filter(x=>groupMatch(x,group)).sort((a,b)=>time(a)-time(b)||b.score-a.score)){if(p.score>best){out.push(p);best=p.score}}return out}
 export function firstReach(frontier,threshold){const p=frontier.find(p=>p.score>=threshold);return p?time(p):null}
