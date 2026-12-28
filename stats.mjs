@@ -15,7 +15,7 @@ export function filterPoints(points,{query='',org='',effort='all'}={}){const q=q
 export function extent(values){let min=Math.min(...values),max=Math.max(...values);if(!Number.isFinite(min))return [0,1];if(min===max){min-=1;max+=1}const pad=(max-min)*.09;return [min-pad,max+pad]}
 
 // Connect record-setting data points with line segments for display only.
-export const projectionAllowed=id=>id!=='aa-intelligence'&&id!=='livebench';
+export const projectionAllowed=id=>!['aa-intelligence','livebench','helm','helm-lite','livebench1'].includes(id);
 export function linearPath(f,end,x,y){const records=f.filter(p=>time(p)<=end);if(!records.length)return '';let path=records.map((p,i)=>(i?'L':'M')+x(time(p))+' '+y(p.score)).join(' ');if(end>time(records.at(-1)))path+=' L'+x(end)+' '+y(records.at(-1).score);return path}
 export function visibleRecordIds(series,active){return new Set([...active].flatMap(g=>(series[g]||[]).map(p=>p.id)))}
 // Keep the fitted historical slope, but anchor the future at the observed frontier.

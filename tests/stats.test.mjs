@@ -10,7 +10,7 @@ test('all 12 locale key counts',()=>{assert.equal(Object.keys(validateLocales())
 
 test('reasoning level does not confuse dates or provider labels',()=>{assert.equal(effortKey('Nov 2023'),'unspecified');assert.equal(effortKey('Together, max'),'max');assert.equal(effortKey('Max, Default Fallback'),'max');assert.equal(effortKey('32k thinking'),'32k thinking');assert.equal(effortKey('no thinking'),'none')});
 
-test('projection disabled for both new benchmark families',()=>{for(const id of ['aa-intelligence','livebench'])assert(!projectionAllowed(id));for(const id of ['aa-progress','eci','arena'])assert(projectionAllowed(id))});
+test('projection disabled for both new benchmark families',()=>{for(const id of ['aa-intelligence','livebench','helm','helm-lite','livebench1'])assert(!projectionAllowed(id));for(const id of ['aa-progress','eci','arena','llmrun'])assert(projectionAllowed(id))});
 test('line chart connects exact records',()=>{const f=[p('a','2024-01-01',5),p('b','2024-01-04',8)];const origin=time(f[0]),x=t=>(t-origin)/DAY,y=s=>s;assert.equal(linearPath(f,time(f[1])+DAY,x,y),'M0 5 L3 8 L4 8');assert.equal(linearPath([],time(f[0]),x,y),'')});
 
 test('forecast starts at observed last record, preserving the fitted slope',()=>{const f=[p('a','2024-01-01',5),p('b','2024-01-10',20),p('c','2024-01-30',22)],end=time(f[2])+DAY,reg=fit(f);assert.equal(forecastAt(f,reg,end,end),22);assert.equal(forecastAt(f,reg,end,end+10*DAY),22+reg.slope*10)});
