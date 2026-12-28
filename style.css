@@ -4,3 +4,13 @@
 .fit-info{display:flex;gap:7px 18px;flex-wrap:wrap;color:var(--muted);font-size:12px;padding:9px 0 2px}.fit-info span{overflow-wrap:anywhere}.figure-head button{flex-shrink:0}.control select{overflow:hidden;text-overflow:ellipsis}@media(max-width:620px){.table-wrap{overflow:visible}table{display:block;width:100%}thead{position:absolute;clip:rect(0,0,0,0);width:1px;height:1px;overflow:hidden}tbody{display:block}tbody tr{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line);padding:12px 0 10px;gap:7px 10px}td{border-bottom:0;padding:0;text-align:start;min-width:0}td:first-child{grid-column:1/-1;min-width:0}td:not(:first-child)::before{content:attr(data-label);display:block;font-size:11px;color:var(--muted);font-weight:650}td:last-child{text-align:start}.figure-head button{max-width:100px}.gap{padding:12px}.stat strong{font-size:23px}}
 
 .toggles label:has(input:disabled){opacity:.65;cursor:not-allowed}
+
+/* Main figure first; benchmark selection stays close to the plot. */
+main{padding-top:12px}
+.figure{padding-top:8px}
+.figure-head h1{font-size:23px;line-height:1.25;letter-spacing:-.012em;margin:0 0 5px;font-weight:560}
+.benchmark-controls{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:12px;max-width:660px;margin:12px 0 0}
+.chart-controls{margin-top:12px}
+.secondary-controls{grid-template-columns:1fr 1fr 1.25fr;border-top:0}
+.intro{padding-top:6px;margin-bottom:0}
+@media(max-width:620px){main{padding-top:8px}.figure-head h1{font-size:17px}.benchmark-controls{grid-template-columns:minmax(0,1fr) minmax(0,.68fr);gap:8px}.secondary-controls{grid-template-columns:repeat(2,minmax(0,1fr))}.secondary-controls .control:first-child{grid-column:auto}}

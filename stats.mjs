@@ -14,6 +14,9 @@ export function stepPoints(f,start,end){const result=[];let prev=null;for(const 
 export function filterPoints(points,{query='',org='',effort='all'}={}){const q=query.toLocaleLowerCase().trim();return dedupe(points.filter(p=>(!org||p.org===org)&&(!q||`${p.model} ${p.org}`.toLocaleLowerCase().includes(q))),effort)}
 export function extent(values){let min=Math.min(...values),max=Math.max(...values);if(!Number.isFinite(min))return [0,1];if(min===max){min-=1;max+=1}const pad=(max-min)*.09;return [min-pad,max+pad]}
 
-// Smooth interpolation of record points for display only.
+// Connect record-setting data points with line segments for display only.
 export const projectionAllowed=id=>id!=='aa-intelligence'&&id!=='livebench';
-export function smoothPath(f,end,x,y){const records=f.filter(p=>time(p)<=end);if(!records.length)return '';const a=records[0];let prevX=x(time(a)),prevY=y(a.score),path='M'+prevX+' '+prevY;for(const p of records.slice(1)){const px=x(time(p)),py=y(p.score),dx=(px-prevX)/3;path+=` C${prevX+dx} ${prevY} ${px-dx} ${py} ${px} ${py}`;prevX=px;prevY=py}if(end>time(records.at(-1)))path+=' L'+x(end)+' '+prevY;return path}
+export function linearPath(f,end,x,y){const records=f.filter(p=>time(p)<=end);if(!records.length)return '';let path=records.map((p,i)=>(i?'L':'M')+x(time(p))+' '+y(p.score)).join(' ');if(end>time(records.at(-1)))path+=' L'+x(end)+' '+y(records.at(-1).score);return path}
+export function visibleRecordIds(series,active){return new Set([...active].flatMap(g=>(series[g]||[]).map(p=>p.id)))}
+// Keep the fitted historical slope, but anchor the future at the observed frontier.
+export function forecastAt(f,reg,end,target){return f.at(-1).score+reg.slope*(target-end)/DAY}
