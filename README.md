@@ -6,11 +6,11 @@ Compare the measured capability frontier of language models over time. The site 
 
 ## Features
 
-- Select the Artificial Analysis Intelligence Index, Artificial Analysis Progress Index, Epoch Capabilities Index, Arena Text, or LiveBench 2.0.
+- Select the Artificial Analysis Progress Index (default), Artificial Analysis Intelligence Index, Epoch Capabilities Index, Arena Text, or LiveBench 2.0.
 - Select a benchmark version. The site does not combine scores from different versions or scales.
 - Filter by date, developer, model, and measured reasoning effort. Turn each group on or off.
-- Read step frontiers, model observations, and source intervals. Select a point to see the measured configuration and citation.
-- Inspect the median time gap at common score thresholds. Enable or disable the 12-month linear extrapolation.
+- Switch between exact step frontiers and smooth, monotone curves. Curves are visual interpolation only. Model points are hidden by default; hover near a point, or focus it, to reveal it. Select a point for the measured configuration and citation.
+- Inspect the median time gap at common score thresholds. Enable or disable the 12-month linear extrapolation. The Intelligence Index and LiveBench are too recent, so projections are disabled for both.
 - Export the displayed chart as a PNG. Switch between light and dark modes.
 - Use English, Traditional Chinese (Taiwan), Simplified Chinese, Japanese, Korean, French, German, Spanish, Portuguese, Italian, Russian, or Arabic.
 

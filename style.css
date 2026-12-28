@@ -2,3 +2,5 @@
 
 @font-face{font-family:"Google Sans";src:url("./GoogleSans.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
 .fit-info{display:flex;gap:7px 18px;flex-wrap:wrap;color:var(--muted);font-size:12px;padding:9px 0 2px}.fit-info span{overflow-wrap:anywhere}.figure-head button{flex-shrink:0}.control select{overflow:hidden;text-overflow:ellipsis}@media(max-width:620px){.table-wrap{overflow:visible}table{display:block;width:100%}thead{position:absolute;clip:rect(0,0,0,0);width:1px;height:1px;overflow:hidden}tbody{display:block}tbody tr{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line);padding:12px 0 10px;gap:7px 10px}td{border-bottom:0;padding:0;text-align:start;min-width:0}td:first-child{grid-column:1/-1;min-width:0}td:not(:first-child)::before{content:attr(data-label);display:block;font-size:11px;color:var(--muted);font-weight:650}td:last-child{text-align:start}.figure-head button{max-width:100px}.gap{padding:12px}.stat strong{font-size:23px}}
+
+.toggles label:has(input:disabled){opacity:.65;cursor:not-allowed}

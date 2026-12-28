@@ -13,3 +13,7 @@ export function fit(f){if(f.length<3)return null;const origin=time(f[0]);const x
 export function stepPoints(f,start,end){const result=[];let prev=null;for(const p of f){const t=time(p);if(t<start){prev=p;continue}if(t>end)break;if(!result.length&&prev)result.push([start,prev.score]);if(prev)result.push([t,prev.score]);result.push([t,p.score]);prev=p}if(prev&&!result.length)result.push([start,prev.score]);if(prev&&result.length&&end>=start)result.push([end,prev.score]);return result}
 export function filterPoints(points,{query='',org='',effort='all'}={}){const q=query.toLocaleLowerCase().trim();return dedupe(points.filter(p=>(!org||p.org===org)&&(!q||`${p.model} ${p.org}`.toLocaleLowerCase().includes(q))),effort)}
 export function extent(values){let min=Math.min(...values),max=Math.max(...values);if(!Number.isFinite(min))return [0,1];if(min===max){min-=1;max+=1}const pad=(max-min)*.09;return [min-pad,max+pad]}
+
+// Smooth interpolation of record points for display only.
+export const projectionAllowed=id=>id!=='aa-intelligence'&&id!=='livebench';
+export function smoothPath(f,end,x,y){const records=f.filter(p=>time(p)<=end);if(!records.length)return '';const a=records[0];let prevX=x(time(a)),prevY=y(a.score),path='M'+prevX+' '+prevY;for(const p of records.slice(1)){const px=x(time(p)),py=y(p.score),dx=(px-prevX)/3;path+=` C${prevX+dx} ${prevY} ${px-dx} ${py} ${px} ${py}`;prevX=px;prevY=py}if(end>time(records.at(-1)))path+=' L'+x(end)+' '+prevY;return path}
