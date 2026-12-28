@@ -1,4 +1,4 @@
-import {test} from 'node:test';import assert from 'node:assert/strict';import {groups,groupMatch,dedupe,frontier,lag,fit,stepPoints,DAY,time,filterPoints} from '../stats.mjs';import {validateLocales} from '../i18n.mjs';
+import {test} from 'node:test';import assert from 'node:assert/strict';import {groups,groupMatch,dedupe,frontier,lag,fit,stepPoints,DAY,time,filterPoints,effortKey} from '../stats.mjs';import {validateLocales} from '../i18n.mjs';
 const p=(id,date,score,access='open',params=20,base=id,effort='high')=>({id,model:id,base,org:'X',date,score,access,params,effort});
 test('total inclusive 40B boundary, no imputation or closed weights',()=>{assert(groupMatch(p('a','2024-01-01',1,'open',40),'small'));assert(!groupMatch(p('b','2024-01-01',1,'open',40.01),'small'));assert(!groupMatch(p('c','2024-01-01',1,'open',null),'small'));assert(!groupMatch(p('d','2024-01-01',1,'closed',5),'small'))});
 test('highest effort score by base and release date',()=>{let ps=[p('a','2024-01-01',5,'open',20,'a','low'),p('b','2024-01-01',8,'open',20,'a','high')];assert.equal(dedupe(ps)[0].score,8);assert.equal(dedupe(ps,'low')[0].score,5)});
@@ -7,3 +7,5 @@ test('lag with shared score range',()=>{const a=[p('a','2024-02-01',5),p('b','20
 test('forecast requires at least 3 records and exact linear relation',()=>{const a=[p('a','2024-01-01',5),p('b','2024-01-11',15),p('c','2024-01-21',25)];assert.equal(fit(a.slice(0,2)),null);assert(Math.abs(fit(a).predict(time(a[2])+10*DAY)-35)<1e-9)});
 test('stepped line carries previous record into view',()=>{const a=[p('a','2024-01-01',5),p('b','2024-02-01',15)];assert.deepEqual(stepPoints(a,Date.parse('2024-01-15'),Date.parse('2024-03-01')).map(x=>x[1]),[5,5,15,15])});
 test('all 12 locale key counts',()=>{assert.equal(Object.keys(validateLocales()).length,12);for(const x of Object.values(validateLocales()))assert.equal(x.actual,x.expected)});
+
+test('reasoning level does not confuse dates or provider labels',()=>{assert.equal(effortKey('Nov 2023'),'unspecified');assert.equal(effortKey('Together, max'),'max');assert.equal(effortKey('Max, Default Fallback'),'max');assert.equal(effortKey('32k thinking'),'32k thinking');assert.equal(effortKey('no thinking'),'none')});
