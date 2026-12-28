@@ -47,10 +47,8 @@ jobs:
           fi
       - run: node --test tests/stats.test.mjs
       - run: python scripts/validate.py
-      - name: Prepare static files
-        run: |
-          mkdir -p _site
-          cp index.html style.css app.mjs stats.mjs i18n.mjs data.json icon.svg GoogleSans.woff2 OFL-GoogleSans.txt FONT-TRADEMARKS.md _site/
+      - name: Prepare immutable static files
+        run: python scripts/build_site.py _site
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

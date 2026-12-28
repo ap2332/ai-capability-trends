@@ -14,3 +14,24 @@ main{padding-top:12px}
 .secondary-controls{grid-template-columns:1fr 1fr 1.25fr;border-top:0}
 .intro{padding-top:6px;margin-bottom:0}
 @media(max-width:620px){main{padding-top:8px}.figure-head h1{font-size:17px}.benchmark-controls{grid-template-columns:minmax(0,1fr) minmax(0,.68fr);gap:8px}.secondary-controls{grid-template-columns:repeat(2,minmax(0,1fr))}.secondary-controls .control:first-child{grid-column:auto}}
+
+/* Two native range handles, one selected interval; the chart runs LTR in every locale. */
+.range-bar{display:flex;align-items:flex-start;gap:12px;margin:3px 0 12px;direction:ltr}
+.range-main{flex:1;min-width:0}
+.range-shell{position:relative;height:30px;cursor:pointer;touch-action:pan-y}
+.range-track{position:absolute;left:9px;right:9px;top:13px;height:4px;background:var(--line);border-radius:4px;pointer-events:none}
+.range-fill{position:absolute;top:0;bottom:0;left:0;right:0;background:var(--primary);border-radius:4px}
+.range-shell input[type=range]{position:absolute;inset:0;appearance:none;-webkit-appearance:none;width:100%;height:30px;padding:0;margin:0;border:0;background:transparent;pointer-events:none;cursor:pointer}
+.range-shell input[type=range]::-webkit-slider-runnable-track{height:4px;background:transparent}
+.range-shell input[type=range]::-moz-range-track{height:4px;background:transparent}
+.range-shell input[type=range]::-moz-range-progress{background:transparent}
+.range-shell input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:18px;height:18px;margin-top:-7px;border:1.5px solid var(--primary);border-radius:50%;background:var(--bg);pointer-events:auto;cursor:ew-resize}
+.range-shell input[type=range]::-moz-range-thumb{width:16px;height:16px;border:1.5px solid var(--primary);border-radius:50%;background:var(--bg);pointer-events:auto;cursor:ew-resize}
+.range-shell input[type=range]:focus-visible{outline:none}
+.range-shell input[type=range]:focus-visible::-webkit-slider-thumb{outline:2px solid var(--focus);outline-offset:3px}
+.range-shell input[type=range]:focus-visible::-moz-range-thumb{outline:2px solid var(--focus);outline-offset:3px}
+.range-labels{display:flex;justify-content:space-between;font-size:12px;gap:8px;color:var(--muted);padding:0 8px}
+.range-button{border:1px solid var(--line);background:transparent;border-radius:4px;display:flex;align-items:center;gap:5px;padding:5px 8px;color:var(--muted);cursor:pointer;font-size:12px;min-height:30px;white-space:nowrap}
+.range-button:hover,.range-button[aria-expanded=true]{color:var(--ink);background:var(--panel)}
+#dates-panel{padding:7px 10px;border:1px solid var(--line);border-radius:5px;margin:0 0 12px}
+@media(max-width:620px){.range-bar{gap:7px}.range-button{padding:5px 6px}.range-labels{font-size:11px}}

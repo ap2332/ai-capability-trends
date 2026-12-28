@@ -62,7 +62,6 @@ add('eci','Epoch Capabilities Index (ECI)','2026-12-28 snapshot','https://epoch.
 
 # A deliberately limited selection of named points from the publicly rendered charts; only the chart fields used are read.
 # Values are not rounded or altered. The subset is not a comprehensive AA leaderboard or redistribution API.
-AA_SELECT=['gpt-6-luna','grok-4-7','claude-haiku-5-5','gpt-6-1-terra','gemini-4-carbon','claude-fable-5-2','gpt-6-2-sol','gemini-4-neon','gpt-6-3-astra','claude-opus-5-6','kimi-k3-1-pro','reflection-beam','inkling-2-small','glm-5-4','deepseek-v4-1-flash','mistral-5-0-flash','muse-glimmer-1-5','qwen4-35b-a3b']
 PROGRESS_SELECT=['gpt-4','claude-2','gpt-4-turbo','gpt-4o-2024-05-13','o1-preview','o1','gpt-5','gpt-5-2','gpt-5-4','gpt-6-astra','claude-fable-5-2','gpt-6-3-astra','claude-opus-5-6','qwq-32b','qwen3-32b-instruct-reasoning','qwen3-6-27b','gemma-4-31b','qwen3-8-27b','inkling-2-mini','qwen4-35b-a3b','muse-glimmer-1-5','deepseek-v3-2-reasoning','deepseek-v4-1-flash-1017','deepseek-v4-1-flash','kimi-k3-1-pro']
 PROGRESS_META={'gpt-4':('closed',None),'claude-2':('closed',None),'gpt-4-turbo':('closed',None),'gpt-4o-2024-05-13':('closed',None),'o1-preview':('closed',None),'o1':('closed',None),'gpt-5':('closed',None),'gpt-5-2':('closed',None),'gpt-5-4':('closed',None),'gpt-6-astra':('closed',None),'claude-fable-5-2':('closed',None),'gpt-6-3-astra':('closed',None),'claude-opus-5-6':('closed',None),'qwq-32b':('open',32),'qwen3-32b-instruct-reasoning':('open',32),'qwen3-6-27b':('open',27),'gemma-4-31b':('open',30.7),'qwen3-8-27b':('open',27),'inkling-2-mini':('open',26),'qwen4-35b-a3b':('open',35),'muse-glimmer-1-5':('open',30),'deepseek-v3-2-reasoning':('open',671),'deepseek-v4-1-flash-1017':('open',552),'deepseek-v4-1-flash':('open',552),'kimi-k3-1-pro':('open',2800)}
 
@@ -83,17 +82,6 @@ def aa(file,kind,selected):
    out.append(row(slug,name,org,d,sc,group,params,effort(name),url,base=strip_effort(name),meta='https://artificialanalysis.ai/models/'+slug));break
  return out
 
-intelligence=aa('aa-intelligence.html','intelligenceIndex',AA_SELECT)
-# This specific publicly displayed, rounded score is explicitly quoted on the model page.
-intelligence.append(row('inkling-2-mini','Inkling 2 Mini','Thinking Machines','2026-11-20',19,'open',26,'unspecified','https://artificialanalysis.ai/models/inkling-2-mini/',base='Inkling 2 Mini'))
-add('aa-intelligence','Artificial Analysis Intelligence Index: Score','5.1.1','https://artificialanalysis.ai/evaluations/artificial-analysis-intelligence-index','Public chart citations; AA brand guidelines','Curated representative chart points, not the complete leaderboard. Many older models lack a current-version score.',intelligence,curated=True)
-# Published launch snapshot kept separate from v5.1.1.
-old_scores={'claude-fable-5-2':62,'gpt-6-3-astra':61,'gemini-4-neon':59,'gemini-4-carbon':55,'gpt-6-2-sol':54,'kimi-k3-1-pro':43,'deepseek-v4-1-flash':38,'mistral-5-0-flash':37,'muse-glimmer-1-5':31}
-old=[]
-for p in intelligence:
- if p['id'] in old_scores:
-  q=dict(p);q['score']=old_scores[p['id']];q['source']='https://artificialanalysis.ai/articles/artificial-analysis-intelligence-index-v5-1' if p['id']!='muse-glimmer-1-5' else 'https://artificialanalysis.ai/articles/meta-muse-glimmer-1-5';q['observed']='2026-12-18' if p['id']!='muse-glimmer-1-5' else '2026-12-21';old.append(q)
-add('aa-intelligence','Artificial Analysis Intelligence Index: Score','5.1','https://artificialanalysis.ai/articles/artificial-analysis-intelligence-index-v5-1','Public chart citations; AA brand guidelines','Selected published v5.1 launch and model article scores. Not combined with v5.1.1.',old,'2026-12-21',True)
 add('aa-progress','Artificial Analysis Progress Index: Score','1','https://artificialanalysis.ai/evaluations/artificial-analysis-progress-index','Public chart citations; AA brand guidelines','Selected points from the public Progress Index chart, a continuous historical scale; not the full dataset.',aa('aa-progress.html','progressIndex',PROGRESS_SELECT),curated=True)
 
 # Arena rating in a single leaderboard snapshot. Metadata matched conservatively; no date/parameter guesses.
@@ -111,21 +99,6 @@ try:
   ar.append(row(p['model_name'],p['model_name'],m['Organization'],date,p['rating'],group,b(m['Parameters']),effort(p['model_name']),'https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset',p['rating_lower'],p['rating_upper'],obs,base=m['Model'],meta=m['Link'].split()[0] if m['Link'] else ''))
  add('arena','Arena Text: Rating','2026-12-24 snapshot','https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset','CC BY 4.0','Text Arena overall ratings from one observed leaderboard date, matched to verified release metadata. Scores are retrospective by release date.',ar,'2026-12-24')
 except FileNotFoundError:pass
-
-# LiveBench's public release CSV supplies suite scores, and categories.json provides the exact overall weights.
-for ver in ['20261216','20261106']:
- lb=[];weights=json.loads((D/f'livebench-{ver}.json').read_text());categories={k:v for k,v in weights.items() if k!='_overall_weights'};w=weights.get('_overall_weights',{})
- for p in read_csv(f'livebench-{ver}.csv'):
-  slug=p['model'];m=findmeta(slug,slug)
-  if not m:continue
-  category=[]
-  for k,cols in categories.items():
-   scores=[num(p.get(c)) for c in cols];scores=[v for v in scores if v is not None]
-   if scores:category.append((fmean(scores),float(w.get(k,1))))
-  if not category:continue
-  total=sum(s*weight for s,weight in category)/sum(weight for _,weight in category)
-  lb.append(row(slug,m['Model'],m['Organization'],m['Version release date'],total,access(m['Model accessibility']),b(m['Parameters']),'as benchmarked','https://livebench.ai/release/'+ver[:4]+'-'+ver[4:6]+'-'+ver[6:],base=m['Model'],meta=m['Link'].split()[0] if m['Link'] else ''))
- add('livebench','LiveBench 2.0: Overall score',ver[:4]+'-'+ver[4:6]+'-'+ver[6:],'https://livebench.ai/release/'+ver[:4]+'-'+ver[4:6]+'-'+ver[6:],'CC BY 4.0','Weighted suite mean using official release category weights; matched to verified release metadata. Separate suite versions.',lb)
 
 # Stable sorting and unique record IDs; report actual coverage, never manufacture missing points.
 for source in sources:

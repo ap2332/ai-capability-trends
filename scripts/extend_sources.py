@@ -4,9 +4,8 @@ Download metadata from https://epoch.ai/data/benchmarked_models.csv (eci.csv)
 and https://epoch.ai/data/notable_ai_models.csv (notable.csv).
 Obtain llmrun.csv and llmrun-snapshot.json from the dataset's
 data/latest/scores.csv and snapshot.json at the pinned snapshot/tag.
-HELM files: public crfm-helm-public GCS bucket, project capabilities or lite,
+HELM files: public crfm-helm-public GCS bucket, project lite,
 benchmark_output/releases/<version>/groups/json/core_scenarios_accuracy.json and summary.json.
-LiveBench v1: https://livebench.ai/v1/table_<YYYY_MM_DD>.csv and categories_<YYYY_MM_DD>.json.
 Use the filename mappings below; retain the original provider data and dates locally.
 """
 import csv,json,re,datetime,sys,pathlib,math
@@ -163,7 +162,6 @@ alias={
 
 }
 for key,file,summary,label,url,metric in [
- ('helm','helm-accuracy.json','helm-summary.json','HELM Capabilities: Mean score (%)','https://crfm.stanford.edu/helm/capabilities/v1.15.0/','Mean score'),
  ('helm-lite','helm-lite-accuracy.json','helm-lite-summary.json','HELM Lite: Mean win rate (%)','https://crfm.stanford.edu/helm/lite/v1.13.0/','Mean win rate')]:
  table=data(file);info=data(summary);obs=info['date'];assert table['header'][1]['value']==metric;matched=[];missing=[]
  for i,r in enumerate(table['rows']):
@@ -175,30 +173,6 @@ for key,file,summary,label,url,metric in [
   matched.append(point(key+'-'+str(i),n,m,score*100,effort,url,obs))
  print(key,'unmatched:',missing)
  new.append(addsource(key,label,info['release'],'Stanford CRFM HELM',url,'HELM open research results; Apache-2.0 attribution','Official aggregate from a frozen HELM release, converted from fraction to percent. Only matched model identities; no cross-release comparison.',obs,matched,len(table['rows']),forecast=False,bounded=True))
-# Compare the first and final v1 question suites independently. A suite date
-# is not a model release date or the date of this retrieval.
-for version,csvfile,catsfile in [
- ('2026-06-25','livebench1-v1.csv','livebench1-categories.json'),
- ('2024-06-24','livebench1-20240624.csv','livebench1-20240624-categories.json')]:
- cats=data(catsfile);lb=[];missing=[]
- for r in rows(csvfile):
-  n=r['model'];m=candidate([n],before=ASOF)
-  if not m:
-   b=re.sub(r'-(?:thinking-auto-|thinking-\d+k-)?(?:xhigh|max|high|medium|low|minimal)(?:-effort)?$','',n)
-   m=candidate([b],before=ASOF)
-  if not m:missing.append(n);continue
-  category=[]
-  for k,columns in cats.items():
-   vals=[num(r.get(c)) for c in columns];vals=[v for v in vals if v is not None]
-   if vals:category.append(fmean(vals))
-  if not category:continue
-  effort='as benchmarked'
-  match=re.search(r'-(xhigh|max|high|medium|low|minimal)(?:-effort)?$',n)
-  if match:effort=match[1]
-  name=m['base']+(f' ({effort})' if effort!='as benchmarked' else '')
-  lb.append(point('livebench1-'+n,name,m,fmean(category),effort,'https://livebench.ai/v1/',ASOF))
- print('livebench1',version,'unmatched:',missing)
- new.append(addsource('livebench1','LiveBench 1.0: Overall score',version,'LiveBench','https://livebench.ai/v1/','CC BY 4.0','Frozen v1 question suite; benchmark release date differs from observation date. Equal average of measured category means. Archived; no projection.',ASOF,lb,len(rows(csvfile)),forecast=False,bounded=True))
 old=json.loads((ROOT/'data.json').read_text());ids={s['id'] for s in new}
-old['sources']=[s for s in old['sources'] if s['id'] not in ids]+new
+old['sources']=[s for s in old['sources'] if s['id'] in {'aa-progress','eci','arena'} and s['id'] not in ids]+new
 (ROOT/'data.json').write_text(json.dumps(old,ensure_ascii=False,separators=(',',':'))+'\n')
