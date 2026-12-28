@@ -1,0 +1,66 @@
+name: Verify and deploy GitHub Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      refresh_open_data:
+        description: Refresh the licensed ECI snapshot before deploying
+        type: boolean
+        default: false
+  schedule:
+    - cron: '23 18 * * *'
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Backup refresh of licensed ECI data
+        if: github.event_name == 'schedule' || inputs.refresh_open_data == true
+        continue-on-error: true
+        run: |
+          cp data.json /tmp/data-before.json
+          if python scripts/refresh_open.py && python scripts/validate.py; then
+            if ! git diff --quiet -- data.json; then
+              git config user.name 'github-actions[bot]'
+              git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+              git add data.json
+              git commit -m 'Update licensed ECI snapshot'
+              git push
+            fi
+          else
+            cp /tmp/data-before.json data.json
+            echo '::warning::Data refresh failed; using last verified snapshot.'
+          fi
+      - run: node --test tests/stats.test.mjs
+      - run: python scripts/validate.py
+      - name: Prepare static files
+        run: |
+          mkdir -p _site
+          cp index.html style.css app.mjs stats.mjs i18n.mjs data.json icon.svg GoogleSans.woff2 OFL-GoogleSans.txt FONT-TRADEMARKS.md _site/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment
