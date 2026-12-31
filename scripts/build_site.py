@@ -31,4 +31,6 @@ for name in assets:
  (out/name).write_bytes(content)
  if name in versioned:(out/versioned[name]).write_bytes(content)
 (out/f'view-{version}.html').write_bytes(transform('index.html'))
+# Retain the prior user-facing entry URL as an alias to the current chart.
+(out/'view-7e5764186d7a6ca6.html').write_bytes(transform('index.html'))
 print(version)

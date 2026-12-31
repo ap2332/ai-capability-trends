@@ -1,5 +1,5 @@
 import json, pathlib, datetime, math
-p=pathlib.Path(__file__).resolve().parent.parent/'data.json';s=json.loads(p.read_text());assert {d['id'] for d in s['sources']}=={'aa-progress','eci','arena','llmrun','helm-lite'}
+p=pathlib.Path(__file__).resolve().parent.parent/'data.json';s=json.loads(p.read_text());assert {d['id'] for d in s['sources']}=={'eci'}
 names=set();counts={}
 for d in s['sources']:
  assert d['points'];assert (d['id'],d['version']) not in names;names.add((d['id'],d['version']));ids=set()
@@ -8,7 +8,7 @@ for d in s['sources']:
   if d['id'] in ('aa-intelligence','livebench','livebench1','helm','helm-lite'):assert 0<=x['score']<=100
  if 'source_count' in d:
   assert len(d['points'])<=d['source_count'];assert all(x['date']<=x['observed'] and x['metadata_origin'] for x in d['points'])
- if d['id']!='aa-progress':
+ if d['id']=='eci':
   identities={(x['base'],x['org'],x['date'],x['access']) for x in d['points']}
   dates=[datetime.date.fromisoformat(x['date']) for x in d['points']]
   assert len(identities)>=50 and (max(dates)-min(dates)).days>=730,d['id']

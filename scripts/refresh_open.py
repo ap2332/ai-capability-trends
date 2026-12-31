@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""Backup refresh: only the CC-BY ECI dataset. AA, Arena and LiveBench stay reviewed/manual."""
-import csv,datetime,io,json,pathlib,urllib.request,math,re
+"""Refresh the CC BY 4.0 Epoch AI ECI snapshot from the official CSV."""
+import csv,datetime,io,json,pathlib,urllib.request,math,re,sys
 ROOT=pathlib.Path(__file__).resolve().parent.parent
 file=ROOT/'data.json'; old=json.loads(file.read_text());now=datetime.datetime.now(datetime.timezone.utc).date().isoformat();url='https://epoch.ai/data/benchmarked_models.csv'
-with urllib.request.urlopen(url,timeout=60) as res:raw=res.read().decode('utf-8-sig')
+if len(sys.argv)>1:raw=pathlib.Path(sys.argv[1]).read_text(encoding='utf-8-sig')
+else:
+ with urllib.request.urlopen(url,timeout=60) as res:raw=res.read().decode('utf-8-sig')
 rows=list(csv.DictReader(io.StringIO(raw)));points={}
 for m in rows:
  try: score=float(m['eci']);date=datetime.date.fromisoformat(m['Version release date']).isoformat();name=m['Display name'];group='open' if m['Model accessibility'].startswith('Open weights') else 'closed' if m['Model accessibility'] in ('API access','Hosted access (no API)') else None
